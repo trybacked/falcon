@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797274089976,
+      "tag": "0000_open_serpent_society",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797289950076,
+      "tag": "0001_lazy_junta",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797330475349,
+      "tag": "0002_flimsy_joystick",
+      "breakpoints": true
+    }
+  ]
+}
