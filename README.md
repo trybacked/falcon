@@ -31,7 +31,7 @@ falcon teach "Handle a customer complaint"
 falcon review
 falcon publish
 falcon test --case "A customer reports a late delivery"
-falcon export -o out
+falcon export -o out    # ZIP by default
 ```
 
 `falcon --help` and `falcon doctor` work without a key. In PowerShell set the key with `$env:AI_GATEWAY_API_KEY = "..."`, on macOS/Linux with `export AI_GATEWAY_API_KEY=...`; or just run `falcon init`.
@@ -90,16 +90,17 @@ Global: `--json` (result on stdout, never prompts) · `--lang it|en` · `--home 
 | ------- | ----- | ------ |
 | `falcon init` | Setup | Archive, Gateway key and consent |
 | `falcon doctor` | Setup | Checks Node, archive, Gateway, FFmpeg, recording |
-| `falcon teach [goal]` | Teach | Guided interview (`-` reads stdin) |
+| `falcon teach [goal]` | Teach | Guided interview (`-f <file>` or `-f -` reads the goal; `--show` for goals shown with files) |
 | `falcon resume [session]` | Teach | Continues a session |
-| `falcon record` | Show | Screen and microphone to `<archive>/recordings` |
+| `falcon record [--mic] [-d <seconds>] [-y]` | Show | Screen (and microphone) to `<archive>/recordings` |
 | `falcon import <files...>` | Show | Adds recordings, documents, voice notes |
-| `falcon review [skill]` | Review | Shows, fixes and resolves the draft |
-| `falcon publish [skill]` | Publish | New approved version |
-| `falcon test [skill]` / `judge` | Test | Stored test and its verdict |
-| `falcon run [skill]` | Test | Applies a skill, stores nothing |
-| `falcon export [skill]` | Export | `SKILL.md`, JSON or ZIP |
-| `falcon skills` / `history` / `sessions` / `workspace` | Library | Browse and manage |
+| `falcon review [skill]` | Review | Shows the draft (`--format readable\|markdown\|json`), `--edit` to change it |
+| `falcon publish [skill] [-n <note>] [-y]` | Publish | New approved version |
+| `falcon test [skill]` / `falcon judge <test> pass\|fail` | Test | Stored test (`-c`, `--case-file`, `-i name=value`, `--fixtures`) and its verdict |
+| `falcon run [skill]` | Test | Applies a skill to a case (same options), stores nothing |
+| `falcon export [skill] [--format md\|json\|zip] [-o <path>]` | Export | `SKILL.md`, JSON or ZIP (default) |
+| `falcon skills list\|archive\|restore\|delete` · `falcon history <skill>` | Library | Browse and manage skills |
+| `falcon sessions list\|show\|delete` · `falcon workspace list\|create\|use` | Library | Sessions and local workspaces |
 | `falcon cleanup` | Maintenance | Deletes recordings past retention |
 
 If a skill or session is omitted, the most recent one is used (or you are asked, on a terminal).
