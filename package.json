@@ -1,0 +1,40 @@
+{
+  "name": "@trybacked/falcon",
+  "version": "2.0.0",
+  "description": "Falcon: teach an AI a skill from your terminal. Local archive, Vercel AI Gateway, no UI.",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "git+https://github.com/trybacked/falcon.git" },
+  "type": "commonjs",
+  "bin": { "falcon": "dist/falcon.cjs" },
+  "files": ["dist", "drizzle", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
+    "start": "node dist/falcon.cjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "commander": "^14.0.0",
+    "drizzle-orm": "^0.45.4",
+    "fflate": "^0.8.4",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.40.0",
+    "vitest": "^5.1.2"
+  }
+}

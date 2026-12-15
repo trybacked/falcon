@@ -3,127 +3,122 @@
     <img src="docs/assets/logo.png" alt="Falcon" width="420" />
   </picture>
   <p>
-    <strong>Turn voluntary UI shadowing into evidence-backed playbooks</strong><br />
-    Local capture, PII scrubbing, and ontology proposals — without sending screenshots to the cloud
+    <strong>Teach an AI a skill from your terminal</strong><br />
+    Explain or show the work, review the draft, publish a versioned skill, test it, export it. All local, no UI
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12+" />
-    <img src="https://img.shields.io/badge/macOS-Swift_recorder-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS" />
-    <img src="https://img.shields.io/badge/Windows-UIA-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows" />
-    <img src="https://img.shields.io/badge/Platform-macOS_%7C_Windows-1B4D3E?style=for-the-badge" alt="Platforms" />
+    <img src="https://img.shields.io/badge/Node.js-20+-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20+" />
+    <img src="https://img.shields.io/badge/TypeScript-CLI-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Vercel_AI_Gateway-required-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel AI Gateway" />
+    <img src="https://img.shields.io/badge/Platform-macOS_%7C_Windows_%7C_Linux-1B4D3E?style=for-the-badge" alt="Platforms" />
   </p>
 </div>
 
-Teams learn how work really gets done by watching screens, clicks, and app switches — but that knowledge rarely becomes structured documentation. Falcon records a **consent-based session** on the user’s machine, builds a readable **trace**, and produces a **playbook**, **ontology proposals**, and **competency questions** with citations back to events in the trace.
+Knowledge about how work really gets done lives in people's heads and screens. Falcon turns it into a **skill**: you explain it in words, show it on screen, or import existing files, and Falcon interviews you, builds an editable **draft**, and publishes a **versioned skill** you can test and export for agents.
 
-Capture is **platform-native** (Swift on macOS, UI Automation on Windows). Analysis is one shared **Python pipeline**: normalize recorder output, scrub sensitive text, segment tasks, describe steps, and optionally call an LLM only for ontology and questions. Screenshots stay on disk; **scrubbed event text** is what may be sent to the model when you run `distill`.
-
-Falcon does not replace your systems of record. It assumes you already have someone willing to be shadowed and a safe place to store session folders locally. It focuses on **trace quality**, **privacy invariants**, and **reviewable outputs** you can edit before wider use.
+Everything runs in your terminal and on your machine. The archive (embedded PostgreSQL via PGlite, files, recordings) is local; there is no cloud and no UI. AI calls always go through **[Vercel AI Gateway](https://vercel.com/ai-gateway)** and only after your explicit consent. Falcon does not replace your systems of record: it focuses on **traceable evidence**, **privacy** and **reviewable outputs** you approve before anything is published.
 
 ---
 
 ## Quick start
 
-**End users (no Python tools):** download the latest **`Falcon-macos-*.zip`** or **`Falcon-win64.zip`** from [Releases](https://github.com/trybacked/falcon/releases), unzip, run **Install** (macOS: `Install.command`, Windows: `Install.ps1`), open a new terminal:
-
 ```bash
-falcon record --name demo
-# work as usual, then Ctrl+C to stop
+npm install -g @trybacked/falcon
+falcon init            # archive, AI Gateway key, consent
+falcon doctor          # environment, Gateway, FFmpeg, screen recording
 
-falcon analyze --session demo
-export AI_GATEWAY_API_KEY=...   # only for distill
-falcon distill --session demo
-falcon report --session demo
+falcon teach "Handle a customer complaint"
+falcon review
+falcon publish
+falcon test --case "A customer reports a late delivery"
+falcon export -o out    # ZIP by default
 ```
 
-On macOS, grant **Accessibility** (and often **Input Monitoring**) to `falcon-recorder` when prompted. See `README.txt` inside the release bundle.
+`falcon --help` and `falcon doctor` work without a key. In PowerShell set the key with `$env:AI_GATEWAY_API_KEY = "..."`, on macOS/Linux with `export AI_GATEWAY_API_KEY=...`; or just run `falcon init`.
 
 **Contributors** (from source):
 
 ```bash
 git clone https://github.com/trybacked/falcon.git
-cd falcon && uv sync --group dev
-uv run falcon --help
-```
-
-Build a release bundle locally:
-
-```bash
-bash scripts/build-release-macos.sh      # → dist/Falcon-macos-<arch>.zip
-# Windows: ./scripts/build-release-windows.ps1
+cd falcon && npm install
+npm run build && node dist/falcon.cjs --help
 ```
 
 ---
 
-## Session model
+## Skill model
 
 | Artifact | Meaning |
 | -------- | ------- |
-| **Session** | One shadowing run under `sessions/<id>/`, with `manifest.json` and consent |
-| **Trace (raw)** | JSONL from the recorder (`kind` on macOS Swift, or native events on Windows) |
-| **Trace (clean)** | Scrubbed `CaptureEvent` rows in `trace.jsonl` |
-| **Segment** | Groups of events separated by idle time or app change |
-| **Step** | One user-visible action with a description and evidence event ids |
-| **Playbook** | Human-readable steps (deterministic from the trace) |
-| **Ontology / CQs** | YAML proposals from the LLM, tied to step ids |
-
-Each step cites **event ids** (`E-*`), not timestamps alone, so outputs stay auditable against the trace.
+| **Workspace** | A local space that owns skills and sessions (`falcon workspace`) |
+| **Session** | One teaching run: conversation, recordings, documents, evidence |
+| **Evidence** | Timestamped frames, narration and document excerpts, each citable |
+| **Draft** | Editable skill with revisions; conflicts are resolved in `review` |
+| **Version** | Immutable, approved snapshot created by `publish` |
+| **Test** | A published skill tried on a case, then judged with `judge` |
 
 ```mermaid
 flowchart LR
-  record["Record"] --> raw["trace.raw.jsonl"]
-  raw --> ingest["Ingest"]
-  ingest --> scrub["Scrub PII"]
-  scrub --> segment["Segment"]
-  segment --> analyze["Analyze"]
-  analyze --> distill["Distill optional LLM"]
-  distill --> out["report · playbook · ontology · questions"]
+  teach["teach · record · import"] --> evidence["Evidence"]
+  evidence --> draft["Draft"]
+  draft --> review["Review"]
+  review --> publish["Publish version"]
+  publish --> test["Test · judge"]
+  publish --> export["Export SKILL.md · JSON · ZIP"]
 ```
-
-Recording produces raw JSONL. Ingest normalizes recorder formats. Scrubbing removes or tokenizes PII. Analyze builds steps and segments. Distill, when an API key is configured, reconstructs the business process as a structured report for Forward Deployed Engineers and Deployment Strategists: executive summary, actors, systems, ordered phases with actions, decision points and data entities, pain points, prioritised deployment opportunities, ontology proposals, competency questions, open stakeholder questions, assumptions, and a step → event traceability appendix. Every claim cites step ids present in `analysis.json`; citations to unknown steps are dropped.
 
 ---
 
 ## Operating model
 
 | Step | Question | What happens |
-| ---- | ---------- | ------------ |
-| **Record** | What did the user do? | macOS: Swift `falcon-recorder` · Windows: UIA capture → `sessions/<id>/trace.raw.jsonl` |
-| **Check** | Is the bundle valid? | `falcon check` — manifest, consent, non-empty trace |
-| **Ingest** | Is the trace in one shape? | Optional normalize in place on `trace.raw.jsonl` |
-| **Analyze** | What are the steps? | Scrub → `trace.jsonl`, `segments.json`, `analysis.json` |
-| **Distill** | What business process is this? | LLM → `report.md` (phases, systems, pain points, opportunities, ontology, CQs) + YAML files; `playbook.md` is built without LLM |
-| **Report** | Show the process report | Prints `report.md` (FDE / Deployment Strategist oriented) |
-
-```mermaid
-flowchart TB
-  subgraph capture["Capture per OS"]
-    mac["macOS Swift recorder"]
-    win["Windows UIA"]
-  end
-  mac --> bundle["sessions/id/"]
-  win --> bundle
-  bundle --> engine["Falcon Python pipeline"]
-  engine --> artifacts["trace · analysis · playbook"]
-```
+| ---- | -------- | ------------ |
+| **Teach** | What is the skill? | `teach` interviews you; `resume` continues after an interruption |
+| **Show** | How is it done? | `record` captures screen and microphone; `import` adds videos, PDFs, notes |
+| **Review** | Is the draft right? | `review` shows the draft and resolves conflicts |
+| **Publish** | Is it approved? | `publish` creates a new immutable version |
+| **Test** | Does it work? | `test` applies it to a case; `judge <test> pass\|fail` records the outcome |
+| **Export** | How do agents get it? | `export` writes `SKILL.md`, JSON or ZIP |
 
 ---
 
 ## Command reference
 
-Global: `falcon --version` · `falcon --config path/to/config.toml` · env `FW_*` (see `config.toml.example`).
+Global: `--json` (result on stdout, never prompts) · `--lang it|en` · `--home <dir>` · `--no-color` · `--version`. Progress and errors go to stderr.
 
 | Command | Phase | Result |
 | ------- | ----- | ------ |
-| `falcon record --name ID` | Capture | New session folder + recording (Ctrl+C to stop) |
-| `falcon record --legacy-python` | Capture | Deprecated PyObjC path on macOS only |
-| `falcon check --session ID` | Validate | Manifest + trace checks, no writes |
-| `falcon ingest --session ID` | Normalize | Recorder JSONL → unified events in `trace.raw.jsonl` |
-| `falcon analyze --session ID` | Understand | Scrubbed trace, segments, `analysis.json` |
-| `falcon distill --session ID` | Enrich | Enterprise process report + playbook + ontology + competency questions (needs API key) |
-| `falcon report --session ID` | Read | `report.md` to stdout |
+| `falcon init` | Setup | Archive, Gateway key and consent |
+| `falcon doctor` | Setup | Checks Node, archive, Gateway, FFmpeg, recording |
+| `falcon teach [goal]` | Teach | Guided interview (`-f <file>` or `-f -` reads the goal; `--show` for goals shown with files) |
+| `falcon resume [session]` | Teach | Continues a session |
+| `falcon record [--mic] [-d <seconds>] [-y]` | Show | Screen (and microphone) to `<archive>/recordings` |
+| `falcon import <files...>` | Show | Adds recordings, documents, voice notes |
+| `falcon review [skill]` | Review | Shows the draft (`--format readable\|markdown\|json`), `--edit` to change it |
+| `falcon publish [skill] [-n <note>] [-y]` | Publish | New approved version |
+| `falcon test [skill]` / `falcon judge <test> pass\|fail` | Test | Stored test (`-c`, `--case-file`, `-i name=value`, `--fixtures`) and its verdict |
+| `falcon run [skill]` | Test | Applies a skill to a case (same options), stores nothing |
+| `falcon export [skill] [--format md\|json\|zip] [-o <path>]` | Export | `SKILL.md`, JSON or ZIP (default) |
+| `falcon skills list\|archive\|restore\|delete` · `falcon history <skill>` | Library | Browse and manage skills |
+| `falcon sessions list\|show\|delete` · `falcon workspace list\|create\|use` | Library | Sessions and local workspaces |
+| `falcon cleanup` | Maintenance | Deletes recordings past retention |
 
-If `--session` is omitted, commands use the latest session under `sessions_root` (from config).
+If a skill or session is omitted, the most recent one is used (or you are asked, on a terminal).
+
+**Exit codes:** 0 ok · 1 failure · 2 usage · 3 setup (Gateway/FFmpeg) · 4 not found · 5 conflict or validation · 6 archive in use · 130 interrupted
+
+---
+
+## Screen recording
+
+| System | Needs |
+| ------ | ----- |
+| Windows | FFmpeg (gdigrab, dshow microphone) |
+| macOS | FFmpeg; Screen Recording and Microphone permission for your terminal |
+| Linux X11 | FFmpeg, `xdpyinfo`, PulseAudio for the microphone |
+| Linux Wayland | FFmpeg, `wf-recorder` |
+
+Stop with Ctrl+C or `q`. Importing videos also needs FFmpeg. `falcon doctor` reports what is missing.
 
 ---
 
@@ -131,55 +126,34 @@ If `--session` is omitted, commands use the latest session under `sessions_root`
 
 | Data | Leaves the machine |
 | ---- | ------------------ |
-| Screenshots / frames | **No** — stay under the session folder unless you copy them |
-| Raw + scrubbed trace | **No** — local JSONL unless you upload them |
-| Playbook / YAML outputs | **No** — written next to the session |
-| LLM request (`distill`) | **Yes** — scrubbed step descriptions and metadata only; no frame payloads in prompts |
+| Archive, files, recordings | **No** — under the archive directory (`--home` / `FALCON_HOME`) |
+| Gateway key | **No** — stored in `config.env` readable only by you |
+| AI requests (interview, frame analysis, transcription, tests) | **Yes** — sent to Vercel AI Gateway, only with consent (`EXTERNAL_PROCESSING_APPROVED`) |
 
-Set `AI_GATEWAY_API_KEY` (or `llm.api_key_env` in config) only when you choose to run `distill`. Recording and `analyze` do not require a network call.
-
----
-
-## Security note
-
-Falcon uses OS-level **accessibility and input** APIs to record UI activity (similar to assistive or automation tools). Unsigned release binaries may trigger antivirus **false positives**, especially PyInstaller bundles. Prefer [official Releases](https://github.com/trybacked/falcon/releases), verify checksums when published, and plan **code signing + notarization** (macOS) / **Authenticode** (Windows) for production rollouts.
+Sensitive strings (keys, passwords) are redacted from exported skills. One Falcon process uses an archive at a time.
 
 ---
 
 ## Development
 
 ```bash
-uv sync --group dev
-make ci          # ruff + mypy + pytest
-uv run pytest -q
-```
-
-macOS recorder (from repo root):
-
-```bash
-cd packages/platform-macos && swift build -c release
-```
-
-Push a version tag to build release zips in CI:
-
-```bash
-git tag v0.1.0 && git push origin v0.1.0
+npm install
+npm run check    # typecheck, lint, tests (mock Gateway, no network)
+npm run build    # dist/falcon.cjs
 ```
 
 ```
 falcon/
-├── packages/platform-macos/   # Swift falcon-recorder (macOS capture)
-├── src/falcon/                # ingest, pipeline, analyze, distill, CLI
-├── scripts/                   # release build + install helpers
-├── tests/
-└── config.toml.example
+├── src/cli/             # commands, prompts, i18n (it/en), capture backends
+├── src/modules/         # sessions, skills, export, analysis, auth (local)
+├── src/infrastructure/  # config, PGlite, storage, providers, worker, lock
+├── drizzle/             # database migrations (shipped in the package)
+├── scripts/build.mjs    # esbuild bundle → dist/falcon.cjs
+└── tests/               # unit, integration, CLI journeys
 ```
 
 | Component | Responsibility |
-| --------- | ---------------- |
-| `falcon-recorder` | macOS JSONL capture (clicks, keys, window changes) |
-| `falcon.capture.windows` | Windows UIA polling backend |
-| `falcon.ingest` | Recorder formats → `CaptureEvent` |
-| `falcon.pipeline` | Scrub, segment, analyze orchestration |
-| `falcon.distill` | Playbook + LLM ontology/CQ |
-| `falcon` CLI | User-facing commands and bundled installs |
+| --------- | -------------- |
+| `src/cli` | User-facing commands, output, exit codes, recording |
+| `src/modules` | Domain logic: sessions, drafts, publishing, testing, export |
+| `src/infrastructure` | Local runtime: database, files, Gateway client, job queue |
