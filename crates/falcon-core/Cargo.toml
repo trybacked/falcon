@@ -1,0 +1,52 @@
+[package]
+name = "falcon-core"
+description = "The Falcon engine: interviews, evidence, drafts, versions, tests and exports."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[features]
+default = ["capture"]
+# Native screen and microphone recording. Needs system libraries on Linux.
+capture = ["dep:xcap", "dep:cpal", "dep:hound"]
+
+[dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+calamine = "0.30"
+csv = "1"
+cpal = { version = "0.16", optional = true }
+hound = { version = "3.5", optional = true }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+jiff.workspace = true
+pdf-extract = "0.9"
+quick-xml = "0.38"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "multipart"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+schemars = "1"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+sys-locale = "0.3"
+thiserror = "2"
+tokio.workspace = true
+unicode-normalization = "0.1"
+uuid = { version = "1", features = ["v7", "serde"] }
+xcap = { version = "0.7", optional = true }
+zip = { version = "5", default-features = false, features = ["deflate"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+keyring = { version = "3", features = ["windows-native", "apple-native"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+sha2 = "0.10"
+tempfile = "3"
+wiremock = "0.6"
+
+[lints]
+workspace = true

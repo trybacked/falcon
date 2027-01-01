@@ -1,0 +1,33 @@
+[package]
+name = "falcon-cli"
+description = "Falcon from the terminal."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "falcon"
+path = "src/main.rs"
+
+[dependencies]
+anstream = "0.6"
+anstyle = "1"
+clap = { version = "4", features = ["derive", "env"] }
+falcon-core.workspace = true
+jiff.workspace = true
+rpassword = "7"
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+wiremock = "0.6"
+assert_cmd = "2"
+predicates = "3"
+tempfile = "3"
+
+[lints]
+workspace = true
